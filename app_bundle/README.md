@@ -45,26 +45,26 @@ Variables can also be overridden per target, in `.databricks/bundle/<target>/var
 
 ```text
 app_bundle/
-├── databricks.yml                              # Bundle name, variables, dev/prod targets
+├── databricks.yml                                # Bundle name, variables, dev/prod targets
 ├── resources/
-│   ├── lakebase/                               # All Lakebase/Postgres resources (one per file,
-│   │   ├── lakebase_project.postgres_project.yml  # named <key>.<postgres_type>.yml)
-│   │   ├── production.postgres_branch.yml      # Adopted `production` branch (protected)
-│   │   ├── primary.postgres_endpoint.yml       # Adopted `primary` read-write endpoint
-│   │   ├── app_role.postgres_role.yml          # Dedicated app role
-│   │   └── app_db.postgres_database.yml         # App database owned by that role
-│   │                                           # (+ commented-out synced-tables and
-│   │                                           #  UC-catalog blocks in the project file)
+│   ├── lakebase/                                 # The data plane (one resource per file,
+│   │   ├── README.md                             #   named <key>.<postgres_type>.yml)
+│   │   ├── lakebase_project.postgres_project.yml   # The project — top-level container (+ optional UC blocks)
+│   │   ├── production_branch.postgres_branch.yml   # Protected `production` branch
+│   │   ├── primary_endpoint.postgres_endpoint.yml   # `primary` read-write endpoint (autoscaling)
+│   │   ├── app_role.postgres_role.yml            # Dedicated app role
+│   │   └── app_database.postgres_database.yml    # App database owned by that role
 │   └── app/
-│       └── lakebase_app.app.yml                # Databricks App wired to the Lakebase database
-└── src/app/                                    # DROP-IN APP FOLDER — put your app's code here
-    ├── README.md                               # What to drop in, connection pattern, deploy order
-    └── app.yaml                                # Start command + LAKEBASE_ENDPOINT env template
+│       ├── README.md                            # One line per file
+│       └── webapp.app.yml                        # Databricks App wired to the Lakebase database
+└── src/app/                                      # DROP-IN APP FOLDER — put your app's code here
+    ├── README.md                                 # What to drop in, connection pattern, deploy order
+    └── app.yaml                                  # Start command + LAKEBASE_ENDPOINT env template
 ```
 
 ### Why this structure
 
-* **File names follow the bundle's own convention** — `<resource-key>.<resource-type>.yml` — so `lakebase_app.app.yml` declares the `lakebase_app` app resource, just as `lakebase_project.postgres_project.yml` declares the project.
+* **File names follow the bundle's own convention** — `<resource-key>.<resource-type>.yml` — with keys that restate the object and never repeat the suffix: `production_branch.postgres_branch.yml`, `webapp.app.yml`. Each `resources/` subfolder has a README listing what every file declares, so the structure reads without opening any file.
 * **One resource per file** keeps `bundle validate` output clean: no linter recommendations, and each file stays short enough to read at a glance.
 * **Folders split by concern** — `resources/lakebase/` is the data plane (project, branch, endpoint, role, database), `resources/app/` is the app, and `src/app/` is your code.
 * **Dev app names are namespaced per developer** because app names are workspace-global and, unlike jobs, are not auto-prefixed in development mode. Prod uses a stable name.

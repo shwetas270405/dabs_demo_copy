@@ -64,5 +64,5 @@ targets:
       apps:
         # Stable production app name, not namespaced per developer:
         # ${var.app_name}-${bundle.target} resolves to my-app-prod.
-        lakebase_app:
+        webapp:
           name: ${var.app_name}-${bundle.target}

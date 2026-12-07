@@ -14,7 +14,7 @@ env:
     valueFrom: postgres
   # PGHOST, PGPORT, PGDATABASE, PGUSER, PGSSLMODE and PGAPPNAME are auto-injected
   # at deploy time because the app resource declares a `postgres` resource
-  # (resources/app/lakebase_app.app.yml). Do NOT set them here.
+  # (resources/app/webapp.app.yml). Do NOT set them here.
   # Add your app-specific variables below, e.g.:
   # - name: APP_ENV
   #   value: 'production'

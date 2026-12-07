@@ -3,7 +3,7 @@
 # from deletion.
 resources:
   postgres_branches:
-    production:
+    production_branch:
       branch_id: production
       parent: ${resources.postgres_projects.lakebase_project.name}
       no_expiry: true

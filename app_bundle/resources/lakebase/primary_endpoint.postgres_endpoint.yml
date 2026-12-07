@@ -3,9 +3,9 @@
 # management.
 resources:
   postgres_endpoints:
-    primary:
+    primary_endpoint:
       endpoint_id: primary
-      parent: ${resources.postgres_branches.production.name}
+      parent: ${resources.postgres_branches.production_branch.name}
       endpoint_type: ENDPOINT_TYPE_READ_WRITE
       autoscaling_limit_min_cu: ${var.min_cu}
       autoscaling_limit_max_cu: ${var.max_cu}

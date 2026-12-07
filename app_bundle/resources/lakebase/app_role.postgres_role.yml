@@ -5,5 +5,5 @@ resources:
   postgres_roles:
     app_role:
       role_id: app-role        # Resource ID: lowercase letters, digits, hyphens
-      parent: ${resources.postgres_branches.production.name}
+      parent: ${resources.postgres_branches.production_branch.name}
       postgres_role: app_role  # Postgres identifier: lowercase letters, digits, underscores

@@ -3,12 +3,12 @@
 # Docs: https://docs.databricks.com/aws/en/dev-tools/databricks-apps/lakebase/
 resources:
   apps:
-    lakebase_app:
+    webapp:
       # App names are workspace-global and unique. Unlike jobs and pipelines,
       # development mode does NOT prefix app names with the user's name, so the
       # dev name is namespaced per developer to avoid collisions in a shared
       # workspace. The prod target overrides this with a stable name
-      # (see databricks.yml → targets.prod.resources.apps.lakebase_app.name).
+      # (see databricks.yml → targets.prod.resources.apps.webapp.name).
       name: ${var.app_name}-${workspace.current_user.domain_friendly_name}
       description: 'App backed by Lakebase autoscaling'
       # Path is relative to this file (resources/app/), so ../../src/app
@@ -29,6 +29,6 @@ resources:
         # Lakebase variable not auto-injected.
         - name: lakebase-db
           postgres:
-            branch: ${resources.postgres_branches.production.name}
-            database: ${resources.postgres_databases.app_db.name}
+            branch: ${resources.postgres_branches.production_branch.name}
+            database: ${resources.postgres_databases.app_database.name}
             permission: CAN_CONNECT_AND_CREATE

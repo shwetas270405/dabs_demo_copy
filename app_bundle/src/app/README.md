@@ -1,7 +1,7 @@
 # src/app — drop-in app folder
 
 This directory is where your app's source code lives. The app resource
-(`resources/app/lakebase_app.app.yml`) points at this folder, and the **entire
+(`resources/app/webapp.app.yml`) points at this folder, and the **entire
 directory — all files and subfolders, however complex — is packaged and
 deployed** with the bundle. Drop your app's code in here and you are done.
 
