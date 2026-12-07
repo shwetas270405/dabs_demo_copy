@@ -1,0 +1,9 @@
+# Dedicated Postgres role that owns the app database. Every project also gets
+# an implicit owner role tied to your identity plus a `databricks_postgres`
+# database; a separate role + database keeps app data isolated.
+resources:
+  postgres_roles:
+    app_role:
+      role_id: app-role        # Resource ID: lowercase letters, digits, hyphens
+      parent: ${resources.postgres_branches.production.name}
+      postgres_role: app_role  # Postgres identifier: lowercase letters, digits, underscores

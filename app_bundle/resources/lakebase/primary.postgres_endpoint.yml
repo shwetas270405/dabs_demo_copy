@@ -1,0 +1,19 @@
+# Creating a project also auto-creates a `primary` read-write endpoint on the
+# production branch. Declaring it here brings its autoscaling under bundle
+# management.
+resources:
+  postgres_endpoints:
+    primary:
+      endpoint_id: primary
+      parent: ${resources.postgres_branches.production.name}
+      endpoint_type: ENDPOINT_TYPE_READ_WRITE
+      autoscaling_limit_min_cu: ${var.min_cu}
+      autoscaling_limit_max_cu: ${var.max_cu}
+      replace_existing: true
+      # Optional high availability: a standby for automatic failover.
+      # HA requires no_suspension: true (the endpoint then never scales to zero).
+      # no_suspension: true
+      # group:
+      #   min: 2
+      #   max: 2
+      #   enable_readable_secondaries: true

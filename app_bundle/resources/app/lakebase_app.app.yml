@@ -1,0 +1,34 @@
+# Databricks App connected to the Lakebase project declared in
+# ../lakebase/lakebase_project.postgres_project.yml.
+# Docs: https://docs.databricks.com/aws/en/dev-tools/databricks-apps/lakebase/
+resources:
+  apps:
+    lakebase_app:
+      # App names are workspace-global and unique. Unlike jobs and pipelines,
+      # development mode does NOT prefix app names with the user's name, so the
+      # dev name is namespaced per developer to avoid collisions in a shared
+      # workspace. The prod target overrides this with a stable name
+      # (see databricks.yml → targets.prod.resources.apps.lakebase_app.name).
+      name: ${var.app_name}-${workspace.current_user.domain_friendly_name}
+      description: 'App backed by Lakebase autoscaling'
+      # Path is relative to this file (resources/app/), so ../../src/app
+      # reaches the bundle's src/app drop-in folder. Drop your app's files and
+      # subfolders there — the whole directory is packaged and deployed.
+      source_code_path: ../../src/app
+      # The start command normally lives in src/app/app.yaml. Alternatively,
+      # define it here (and remove `command:` from app.yaml):
+      # config:
+      #   command:
+      #     - python
+      #     - app.py
+      resources:
+        # Attaching the Lakebase database makes the platform auto-inject
+        # PGHOST, PGPORT, PGDATABASE, PGUSER, PGSSLMODE and PGAPPNAME into the
+        # app runtime at deploy time. LAKEBASE_ENDPOINT must still be declared
+        # in src/app/app.yaml via `valueFrom: postgres` — it is the one
+        # Lakebase variable not auto-injected.
+        - name: lakebase-db
+          postgres:
+            branch: ${resources.postgres_branches.production.name}
+            database: ${resources.postgres_databases.app_db.name}
+            permission: CAN_CONNECT_AND_CREATE

@@ -1,0 +1,68 @@
+# Declarative Automation Bundle configuration, more info here: https://docs.databricks.com/en/dev-tools/bundles/settings.html
+bundle:
+  name: "app_bundle"
+
+include:
+  - resources/*.yml
+  - resources/*/*.yml
+
+# Template variables, following the typical Lakebase project setup:
+# https://docs.databricks.com/aws/en/oltp/projects/dabs-typical-project/
+# Override per target below, in .databricks/bundle/<target>/variables.json,
+# or at deploy time with --var.
+variables:
+  project_id:
+    description: 'Lakebase project ID (lowercase, hyphen-delimited)'
+    default: 'my-lakebase-project'
+  display_name:
+    description: 'Human-readable project name shown in the UI'
+    default: 'My Lakebase project'
+  pg_version:
+    description: 'Postgres major version'
+    default: 17
+  min_cu:
+    description: 'Minimum compute units on the primary endpoint'
+    default: 0.5
+  max_cu:
+    description: 'Maximum compute units on the primary endpoint'
+    default: 4.0
+  suspend_timeout:
+    description: 'Idle time before the primary endpoint suspends'
+    default: '300s'
+  database_name:
+    description: 'Postgres-internal name for the app database'
+    default: 'app_database'
+  app_name:
+    description: 'Base Databricks App name (lowercase, hyphen-delimited)'
+    default: 'my-app'
+  prod_root_user:
+    description: 'User whose home folder holds prod bundle state — keeps a single stable prod copy regardless of who deploys'
+    default: 'shweta.sethuraman@gmail.com'
+
+# Targets. Nothing is hardcoded per user or workspace: with no `host` set, each
+# target deploys to whatever workspace the bundle is deployed from (the
+# Deployments panel or the CLI's default profile), and bundle state lives under
+# /Users/<current user>/.bundle/${bundle.name}/${bundle.target} by default.
+targets:
+  # Development target — your personal sandbox. This target is the default.
+  dev:
+    mode: development
+    default: true
+
+  # Production target — stable names, no per-developer suffixes.
+  prod:
+    mode: production
+    workspace:
+      # Single fixed prod state location (a stable copy, not one per deployer).
+      root_path: /Workspace/Users/${var.prod_root_user}/.bundle/${bundle.name}/${bundle.target}
+    # Runs as the deploying user; pin a user_name or service principal here
+    # if you need a fixed identity
+    # (see https://docs.databricks.com/dev-tools/bundles/permissions.html).
+    run_as:
+      user_name: ${workspace.current_user.userName}
+    resources:
+      apps:
+        # Stable production app name, not namespaced per developer:
+        # ${var.app_name}-${bundle.target} resolves to my-app-prod.
+        lakebase_app:
+          name: ${var.app_name}-${bundle.target}

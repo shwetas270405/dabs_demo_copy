@@ -1,0 +1,49 @@
+# Lakebase project — top-level container for branches, endpoints, and
+# databases. The branch, endpoint, role, and database live in their own files
+# in this directory.
+# Pattern: https://docs.databricks.com/aws/en/oltp/projects/dabs-typical-project/
+resources:
+  postgres_projects:
+    lakebase_project:
+      # The ${bundle.target} suffix keeps each environment's project separate
+      # (my-lakebase-project-dev / my-lakebase-project-prod) from one variable.
+      project_id: ${var.project_id}-${bundle.target}
+      display_name: ${var.display_name}
+      pg_version: ${var.pg_version}
+      # Uncomment to permanently delete the project (and ALL its data) on
+      # `bundle destroy`. Default is a soft delete with 7-day retention.
+      # purge_on_delete: true
+      default_endpoint_settings:
+        autoscaling_limit_min_cu: ${var.min_cu}
+        autoscaling_limit_max_cu: ${var.max_cu}
+        suspend_timeout_duration: ${var.suspend_timeout}
+
+# ── Optional: sync a Unity Catalog Delta table into Lakebase (reverse ETL) ──
+# Synced tables appear as regular (read-only) Postgres tables for low-latency
+# app reads. Requires storage_catalog/storage_schema/source_table variables.
+# When enabling, put this block in its own file, e.g.
+# orders_sync.postgres_synced_table.yml.
+# postgres_synced_tables:
+#   orders_sync:
+#     synced_table_id: '${var.storage_catalog}.${var.storage_schema}.orders_synced'
+#     branch: ${resources.postgres_branches.production.name}
+#     postgres_database: ${var.database_name}
+#     source_table_full_name: ${var.source_table}
+#     primary_key_columns:
+#       - ${var.primary_key_column}
+#     scheduling_policy: CONTINUOUS   # SNAPSHOT, TRIGGERED, or CONTINUOUS
+#     create_database_objects_if_missing: true
+#     new_pipeline_spec:
+#       storage_catalog: ${var.storage_catalog}
+#       storage_schema: ${var.storage_schema}
+
+# ── Optional: bind the Lakebase database into Unity Catalog as a catalog ──
+# Makes the Postgres database queryable from notebooks and SQL warehouses.
+# When enabling, put this block in its own file, e.g.
+# lakebase_uc_catalog.postgres_catalog.yml.
+# postgres_catalogs:
+#   lakebase_uc_catalog:
+#     catalog_id: ${var.uc_catalog_id}
+#     postgres_database: ${var.database_name}
+#     branch: ${resources.postgres_branches.production.name}
+#     create_database_if_missing: true

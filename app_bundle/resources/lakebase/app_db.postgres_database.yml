@@ -1,0 +1,8 @@
+# Named Postgres database for the app, owned by app_role.
+resources:
+  postgres_databases:
+    app_db:
+      database_id: app-database
+      parent: ${resources.postgres_branches.production.name}
+      postgres_database: ${var.database_name}
+      role: ${resources.postgres_roles.app_role.id}

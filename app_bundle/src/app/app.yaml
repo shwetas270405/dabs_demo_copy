@@ -1,0 +1,20 @@
+# Databricks App manifest for your app.
+# Docs: https://docs.databricks.com/aws/en/dev-tools/databricks-apps/
+
+# Replace with your app's real start command.
+command:
+  - python
+  - app.py
+
+env:
+  # The only Lakebase variable the platform does NOT auto-inject. It holds the
+  # endpoint resource path needed to mint short-lived database credentials
+  # (see README.md in this folder).
+  - name: LAKEBASE_ENDPOINT
+    valueFrom: postgres
+  # PGHOST, PGPORT, PGDATABASE, PGUSER, PGSSLMODE and PGAPPNAME are auto-injected
+  # at deploy time because the app resource declares a `postgres` resource
+  # (resources/app/lakebase_app.app.yml). Do NOT set them here.
+  # Add your app-specific variables below, e.g.:
+  # - name: APP_ENV
+  #   value: 'production'

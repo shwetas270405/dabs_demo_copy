@@ -1,0 +1,11 @@
+# Creating a project auto-creates a `production` branch. Declaring it here
+# with replace_existing brings it under bundle management and protects it
+# from deletion.
+resources:
+  postgres_branches:
+    production:
+      branch_id: production
+      parent: ${resources.postgres_projects.lakebase_project.name}
+      no_expiry: true
+      is_protected: true
+      replace_existing: true
