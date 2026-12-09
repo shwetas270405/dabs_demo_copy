@@ -10,16 +10,43 @@ verifies every table by checksum before committing.
 
 1. Create the destination schema once (deploy the app / bundle, or run your schema
    SQL — e.g. `dest_schema.sql` for the gws test).
-2. Fill the widgets at the top of the notebook (hosts, users, passwords), then
-   **Run all**.
+2. Fill the widgets at the top of the notebook (hosts, users, passwords — or `mint`
+   / `sp:` so nothing is pasted), then **Run all**.
 3. Review the copy-order table from Step 1; Step 2 then copies, verifies, and commits.
 
 `replace_existing_data = no` (default) stops if the destination already has rows;
 set it to `yes` to truncate and replace them.
 
-Passwords: a Lakebase role password, or an OAuth token (valid ~1 hour), or type
-`secret:<scope>/<key>` to read it from a secret scope so it never appears in the
-notebook.
+## Passwords and tokens
+
+Each password box (`src_password` / `dst_password`) takes one of four values — same options for both sides:
+
+| Type this | What happens |
+| --- | --- |
+| `mint` | A fresh token is created in **this** workspace. Needs `*_endpoint`; host and user fill in automatically. |
+| `sp:<scope>/<client-id key>/<secret key>` | For a **different** workspace: a service principal there creates a fresh token on every run. Needs `*_endpoint` and `*_workspace_host`. |
+| `secret:<scope>/<key>` | Reads a password from a secret scope. |
+| the password itself | A role password, or a pasted token (valid ~1 hour). |
+
+Tokens are created at connect time and checked only at login — the notebook logs in once
+per side, so even a long copy is fine on a 1-hour token, and nothing is ever pasted or
+stored.
+
+One-time setup for `sp:` in the other workspace:
+
+1. Create a service principal there and generate an OAuth secret (client id + secret).
+2. As that project's owner, give the SP a Postgres role — the role name is the SP's **client id**, not its display name:
+
+   ```sql
+   CREATE EXTENSION IF NOT EXISTS databricks_auth;
+   SELECT databricks_create_role('<client-id>', 'SERVICE_PRINCIPAL');
+   GRANT USAGE ON SCHEMA public TO "<client-id>";
+   GRANT SELECT, INSERT, UPDATE, TRUNCATE ON ALL TABLES IN SCHEMA public TO "<client-id>";
+   GRANT SELECT, UPDATE ON ALL SEQUENCES IN SCHEMA public TO "<client-id>";
+   ```
+
+3. Store the client id and secret as two keys in a secret scope in THIS workspace, then
+   fill that side's password box with `sp:<scope>/<client-id key>/<secret key>`.
 
 ## Safety
 
@@ -51,7 +78,8 @@ SDK's `w.postgres.generate_database_credential()`.
 
 ## Cross-workspace
 
-Both sides are plain connection widgets (host / port / database / user / password) —
-fill each side with its own endpoint details. For a remote workspace use a password
-role created in that workspace's Lakebase, and reference its stored password with
-`secret:<scope>/<key>`.
+Fill each side with its own endpoint details. For a remote workspace either use a
+password role created in that workspace's Lakebase and reference its stored password
+with `secret:<scope>/<key>`, or — when that workspace has no password roles — use `sp:`
+(see Passwords and tokens): a service principal there plus two secret-scope keys here,
+and the notebook mints a fresh token for that side on every run.
