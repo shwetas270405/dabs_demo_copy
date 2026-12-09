@@ -10,12 +10,20 @@ verifies every table by checksum before committing.
 
 1. Create the destination schema once (deploy the app / bundle, or run your schema
    SQL — e.g. `dest_schema.sql` for the gws test).
-2. Fill the widgets at the top of the notebook (hosts, users, passwords — or `mint`
-   / `sp:` so nothing is pasted), then **Run all**.
+2. Fill the widgets at the top of the notebook (endpoints and password mode — `mint`
+   / `sp:` so nothing is pasted), then **Run all**. First time? Set `dry_run = yes`:
+   the notebook shows the plan (tables, row counts, copy order) and stops without
+   copying anything.
 3. Review the copy-order table from Step 1; Step 2 then copies, verifies, and commits.
 
 `replace_existing_data = no` (default) stops if the destination already has rows;
-set it to `yes` to truncate and replace them.
+set it to `yes` to truncate and replace them. Connections close at the end of a run
+(Step 2 or a dry run) — to run again, start from the Connect cell or just Run all.
+
+Step 1 also refuses to start if tables outside the copy have foreign keys pointing
+at the copied tables (they would block the truncate), warns if the destination tables
+have user triggers (they fire during the copy), and counts partitioned tables once —
+their partitions come along.
 
 ## Passwords and tokens
 
@@ -26,7 +34,7 @@ Each password box (`src_password` / `dst_password`) takes one of four values —
 | `mint` | A fresh token is created in **this** workspace. Needs `*_endpoint`; host and user fill in automatically. |
 | `sp:<scope>/<client-id key>/<secret key>` | For a **different** workspace: a service principal there creates a fresh token on every run. Needs `*_endpoint` and `*_workspace_host`. |
 | `secret:<scope>/<key>` | Reads a password from a secret scope. |
-| the password itself | A role password, or a pasted token (valid ~1 hour). |
+| the password itself | Only if `allow_raw_password = yes`. Widget values are visible in plain text, so prefer the three options above. |
 
 Tokens are created at connect time and checked only at login — the notebook logs in once
 per side, so even a long copy is fine on a 1-hour token, and nothing is ever pasted or
@@ -45,6 +53,9 @@ One-time setup for `sp:` in the other workspace:
    GRANT SELECT, UPDATE ON ALL SEQUENCES IN SCHEMA public TO "<client-id>";
    ```
 
+   Prefer listing the specific tables — `ALL TABLES IN SCHEMA public` also covers
+   Databricks' platform tables (`databricks_*`), which the SP has no business writing.
+
 3. Store the client id and secret as two keys in a secret scope in THIS workspace, then
    fill that side's password box with `sp:<scope>/<client-id key>/<secret key>`.
 
@@ -53,6 +64,7 @@ One-time setup for `sp:` in the other workspace:
 - The whole copy runs in ONE transaction — if anything is wrong, everything is undone
   and the destination is left unchanged.
 - The source connection is read-only.
+- Data only: views, functions, grants/roles and extensions are not copied; one schema per run.
 - No backup branch is created automatically: before `replace_existing_data = yes` on a
   populated destination, create a backup branch in the Lakebase UI. To recover, point
   the endpoint at that branch.
