@@ -12,9 +12,10 @@ resources:
       name: ${var.app_name}-${workspace.current_user.domain_friendly_name}
       description: 'App backed by Lakebase autoscaling'
       # Path is relative to this file (resources/app/), so ../../src/app
-      # reaches the bundle's src/app drop-in folder. Drop your app's files and
-      # subfolders there — the whole directory is packaged and deployed.
-      source_code_path: ../../src/app
+      # reaches the bundle's src/app drop-in folder. Here it points one level
+      # deeper at the cloned GWS app, so the whole directory is packaged and
+      # deployed as-is.
+      source_code_path: ../../src/app/lakebase-poc-global-wholesale
       # The start command normally lives in src/app/app.yaml. Alternatively,
       # define it here (and remove `command:` from app.yaml):
       # config:
@@ -27,7 +28,7 @@ resources:
         # app runtime at deploy time. LAKEBASE_ENDPOINT must still be declared
         # in src/app/app.yaml via `valueFrom: postgres` — it is the one
         # Lakebase variable not auto-injected.
-        - name: lakebase-db
+        - name: postgres
           postgres:
             branch: ${resources.postgres_branches.production_branch.name}
             database: ${resources.postgres_databases.app_database.name}

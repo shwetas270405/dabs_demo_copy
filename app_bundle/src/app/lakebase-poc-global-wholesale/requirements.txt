@@ -1,0 +1,6 @@
+sqlalchemy==2.0.36
+alembic>=1.13
+psycopg2-binary==2.9.10
+faker==33.1.0
+streamlit>=1.40
+databricks-sdk>=0.118.0

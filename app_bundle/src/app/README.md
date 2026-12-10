@@ -7,7 +7,7 @@ deployed** with the bundle. Drop your app's code in here and you are done.
 
 ## What your app folder must contain
 
-1. **`app.yaml`** (already here as a template) — defines the start `command:`
+1. **`app.yaml`** — defines the start `command:`
    and `env:`. Keep the `LAKEBASE_ENDPOINT` variable with `valueFrom: postgres`;
    it is the one Lakebase connection variable the platform does not inject
    automatically.

@@ -13,10 +13,10 @@ include:
 variables:
   project_id:
     description: 'Lakebase project ID (lowercase, hyphen-delimited)'
-    default: 'my-lakebase-project'
+    default: 'gws-deal-app'
   display_name:
     description: 'Human-readable project name shown in the UI'
-    default: 'My Lakebase project'
+    default: 'GWS Deal Profitability'
   pg_version:
     description: 'Postgres major version'
     default: 17
@@ -34,7 +34,7 @@ variables:
     default: 'app_database'
   app_name:
     description: 'Base Databricks App name (lowercase, hyphen-delimited)'
-    default: 'my-app'
+    default: 'gws-deal-app'
   prod_root_user:
     description: 'User whose home folder holds prod bundle state — keeps a single stable prod copy regardless of who deploys'
     default: 'shweta.sethuraman@gmail.com'
@@ -63,6 +63,6 @@ targets:
     resources:
       apps:
         # Stable production app name, not namespaced per developer:
-        # ${var.app_name}-${bundle.target} resolves to my-app-prod.
+        # ${var.app_name}-${bundle.target} resolves to gws-deal-app-prod.
         webapp:
           name: ${var.app_name}-${bundle.target}

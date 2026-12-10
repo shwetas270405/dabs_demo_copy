@@ -1,0 +1,23 @@
+# app.yaml - Databricks App configuration.
+#
+# The Lakebase attach is declared by the bundle in
+# resources/app/webapp.app.yml (resource key `postgres`, pointing at this
+# bundle's project via substitutions - nothing hardcoded here). Databricks
+# then:
+#   - creates a Postgres role named after the app's service principal
+#     (granted CONNECT + CREATE on the database),
+#   - injects PGHOST/PGPORT/PGDATABASE/PGUSER/PGSSLMODE at runtime.
+#
+# Do NOT hardcode a listening port - Databricks injects
+# DATABRICKS_APP_PORT and routes traffic to it.
+
+command:
+  - streamlit
+  - run
+  - app.py
+  - "--server.port"
+  - "$DATABRICKS_APP_PORT"
+
+env:
+  - name: LAKEBASE_ENDPOINT
+    valueFrom: postgres
