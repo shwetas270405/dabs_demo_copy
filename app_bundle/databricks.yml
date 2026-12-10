@@ -25,7 +25,7 @@ variables:
     default: 0.5
   max_cu:
     description: 'Maximum compute units on the primary endpoint'
-    default: 4.0
+    default: 1.0
   suspend_timeout:
     description: 'Idle time before the primary endpoint suspends'
     default: '300s'
