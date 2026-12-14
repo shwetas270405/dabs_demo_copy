@@ -18,12 +18,12 @@
 -- For this POC app the Postgres role is:
 --   69265454-9ca1-47c7-9cea-75011447b1ba
 
-GRANT USAGE ON SCHEMA public TO "69265454-9ca1-47c7-9cea-75011447b1ba";
+GRANT USAGE ON SCHEMA public TO "4e844654-5710-42c1-9543-0320925f5c42";
 
 -- Read access for the ERP Dashboard tab. Re-run this block after any
 -- Alembic migration that adds tables, so new tables are covered too.
-GRANT SELECT ON ALL TABLES IN SCHEMA public TO "69265454-9ca1-47c7-9cea-75011447b1ba";
+GRANT SELECT ON ALL TABLES IN SCHEMA public TO "4e844654-5710-42c1-9543-0320925f5c42";
 
 -- Write access for the Deal Scenarios write-back test
-GRANT INSERT ON TABLE deal_scenarios TO "69265454-9ca1-47c7-9cea-75011447b1ba";
-GRANT INSERT ON TABLE audit_logs TO "69265454-9ca1-47c7-9cea-75011447b1ba";
+GRANT INSERT ON TABLE deal_scenarios TO "4e844654-5710-42c1-9543-0320925f5c42";
+GRANT INSERT ON TABLE audit_logs TO "4e844654-5710-42c1-9543-0320925f5c42";

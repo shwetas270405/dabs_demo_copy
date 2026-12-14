@@ -1,0 +1,19 @@
+# OAuth Postgres roles for humans (as opposed to the app's service role),
+# both declared here in one file:
+#   people — members of ${var.people_group}, a specific team group
+#   users  — members of ${var.users_group}, defaults to the built-in `users`
+#            group (everyone in this workspace)
+# Each role is created with LOGIN only — grant it access to the app database
+# with SQL (see the grant runbook), not here.
+resources:
+  postgres_roles:
+    people:
+      role_id: people             # Resource ID: lowercase letters, digits, hyphens
+      parent: ${resources.postgres_branches.production_branch.name}
+      postgres_role: ${var.people_group}  # Databricks group display name (case-sensitive)
+      identity_type: GROUP
+    users:
+      role_id: users              # Resource ID: lowercase letters, digits, hyphens
+      parent: ${resources.postgres_branches.production_branch.name}
+      postgres_role: ${var.users_group}   # Databricks group display name (case-sensitive)
+      identity_type: GROUP

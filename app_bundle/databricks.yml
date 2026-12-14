@@ -38,6 +38,11 @@ variables:
   prod_root_user:
     description: 'User whose home folder holds prod bundle state — keeps a single stable prod copy regardless of who deploys'
     default: 'shweta.sethuraman@gmail.com'
+  people_group:
+    description: 'Databricks group display name backing the people Postgres role (case-sensitive)'
+  users_group:
+    description: 'Databricks group display name backing the users Postgres role (case-sensitive); the default is the built-in group of all workspace users'
+    default: 'users'
 
 # Targets. Nothing is hardcoded per user or workspace: with no `host` set, each
 # target deploys to whatever workspace the bundle is deployed from (the
